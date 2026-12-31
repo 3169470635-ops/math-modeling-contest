@@ -1,0 +1,197 @@
+{
+  "_description": "Evidence-led routing aid for math modeling contests. Keywords only locate a family; diagnostics and validation determine the method.",
+  "_version": "4.0",
+  "usage": [
+    "Identify the requested decision, estimate, prediction, ranking, or mechanism before selecting an algorithm.",
+    "Record the data grain, dependency structure, variable domains, horizon, proof requirement, and compute budget.",
+    "Choose the simplest candidate that can represent the necessary structure, then test it against a meaningful baseline or invariant.",
+    "Load only the detailed guide needed for the selected family. The algorithm library is a catalog, not an automatic recommendation engine."
+  ],
+  "mappings": {
+    "优化/规划/调度/分配/路径": {
+      "diagnostics": [
+        "Are variables continuous, integer, binary, interval-valued, or mixed?",
+        "Are the objective and constraints linear after defensible reformulation?",
+        "Is the problem feasibility-heavy with logical, no-overlap, or cumulative constraints?",
+        "Is a proven optimum or certified gap required, or is a validated feasible solution sufficient?",
+        "Are there multiple objectives, uncertainty, recourse, or repeated re-optimization?"
+      ],
+      "candidate_routes": [
+        {"when": "continuous linear decisions", "methods": ["LP"]},
+        {"when": "linear model with discrete decisions", "methods": ["MILP"]},
+        {"when": "integer scheduling, sequencing, or dense logical constraints", "methods": ["CP-SAT", "MILP as a cross-check when practical"]},
+        {"when": "stagewise state with manageable state space", "methods": ["dynamic programming"]},
+        {"when": "large separable structure", "methods": ["decomposition", "column generation"]},
+        {"when": "nonlinear structure is essential", "methods": ["appropriate NLP/MINLP", "exact or controlled approximation"]},
+        {"when": "exact methods cannot meet the available budget", "methods": ["problem-specific heuristic or metaheuristic with an exact/small-instance benchmark"]}
+      ],
+      "validation": [
+        "independent feasibility checks on the exported decision table",
+        "raw termination state, incumbent, bound, gap, runtime, and solver settings",
+        "tight-bound and linearization audit where auxiliary variables or Big-M are used",
+        "common-scenario evaluation for uncertain or multi-objective alternatives"
+      ],
+      "references": ["optimization-modeling-guide.md", "model-validation-guide.md", "robustness-guide.md"]
+    },
+    "预测/预报/趋势/时间序列": {
+      "diagnostics": [
+        "What is predicted, at which origin, for which horizon, and with which information available at that origin?",
+        "Are timestamps regular, duplicated, missing, aggregated, revised, or grouped by entity?",
+        "Are seasonality, interventions, regime changes, censoring, or exogenous variables present?",
+        "Will the model be used once, recursively, or repeatedly as new data arrive?"
+      ],
+      "candidate_routes": [
+        {"when": "a level or seasonal baseline is competitive", "methods": ["last-value", "drift", "seasonal-naive"]},
+        {"when": "stable low-dimensional temporal structure", "methods": ["exponential smoothing", "ARIMA-family", "state-space models"]},
+        {"when": "known covariates and nonlinear interactions matter", "methods": ["regularized regression", "tree boosting with leakage-safe lag features"]},
+        {"when": "multiple related series or complex sequence structure and enough independent history exist", "methods": ["global or neural sequence model, justified against simpler baselines"]},
+        {"when": "mechanistic dynamics dominate", "methods": ["state-space or differential-equation model with calibration and external checks"]}
+      ],
+      "validation": [
+        "rolling or expanding-origin backtests matching the real horizon",
+        "comparison with at least one meaningful naive baseline",
+        "metrics by horizon and important group, not only one pooled score",
+        "residual dependence and interval calibration checks where claims require them"
+      ],
+      "references": ["time-series-validation-guide.md", "experiment_design_framework.md", "robustness-guide.md"]
+    },
+    "评价/评估/排名/打分/权重": {
+      "diagnostics": [
+        "Is the task prediction, causal judgment, resource efficiency, preference aggregation, or descriptive ranking?",
+        "Which indicators are benefits, costs, intervals, compositions, or redundant measurements?",
+        "Whose preferences determine weights, and is compensation between indicators acceptable?",
+        "Will a reasonable change in normalization or weight change the decision?"
+      ],
+      "candidate_routes": [
+        {"when": "transparent preference weights are available", "methods": ["multi-criteria decision analysis with elicited weights"]},
+        {"when": "weights are descriptive functions of the observed table", "methods": ["entropy or dispersion weighting with explicit limitations"]},
+        {"when": "relative efficiency with comparable inputs and outputs is the target", "methods": ["DEA with scale and outlier diagnostics"]},
+        {"when": "uncertainty or veto conditions matter", "methods": ["robust/sensitivity analysis", "non-compensatory decision rules"]}
+      ],
+      "validation": [
+        "direction, units, normalization, and weight provenance",
+        "rank stability under defensible preprocessing and preference changes",
+        "comparison with an interpretable unweighted or domain baseline",
+        "no causal or predictive interpretation unless separately supported"
+      ],
+      "references": ["experiment_design_framework.md", "robustness-guide.md", "algorithm-library/03-评价类算法说明.md"]
+    },
+    "分类/聚类/识别/判别": {
+      "diagnostics": [
+        "Are labels available and trustworthy, or is the task exploratory?",
+        "What is the independent sampling unit, and are entities, time, or locations repeated?",
+        "What error type changes the decision, and how imbalanced are the classes?",
+        "Could preprocessing, duplicate entities, or future information leak across the split?"
+      ],
+      "candidate_routes": [
+        {"when": "labeled and interpretable", "methods": ["regularized logistic/linear classifier", "decision tree"]},
+        {"when": "nonlinear tabular interactions", "methods": ["tree ensemble", "kernel method"]},
+        {"when": "unlabeled structure is the question", "methods": ["clustering chosen from geometry and density assumptions"]},
+        {"when": "high-dimensional signals", "methods": ["regularized or domain-specific representation with nested validation"]}
+      ],
+      "validation": [
+        "group/time-aware split at the true sampling unit",
+        "class-appropriate metrics and uncertainty tied to a decision threshold",
+        "calibration and subgroup error analysis when probabilities drive decisions",
+        "stability and domain interpretation for clusters"
+      ],
+      "references": ["experiment_design_framework.md", "algorithm-library/05-统计分析与数据处理算法说明.md", "algorithm-library/07-机器学习算法说明.md"]
+    },
+    "图论/网络/最短路径/最大流": {
+      "diagnostics": [
+        "What do nodes, edges, directions, capacities, costs, and time dependence mean?",
+        "Is the graph static, temporal, multilayer, uncertain, or spatially embedded?",
+        "Is the requested output a path, flow, matching, design, influence score, or community description?"
+      ],
+      "candidate_routes": [
+        {"when": "path or connectivity", "methods": ["shortest path", "minimum spanning structure", "connectivity analysis"]},
+        {"when": "capacity allocation", "methods": ["max flow/min cost flow", "network MILP"]},
+        {"when": "pairing or assignment", "methods": ["matching", "assignment MILP"]},
+        {"when": "relational structure", "methods": ["centrality/community methods with null or perturbation checks"]}
+      ],
+      "validation": [
+        "edge semantics and unit consistency",
+        "path/flow feasibility and conservation",
+        "small-graph hand check or independent implementation",
+        "sensitivity to uncertain edges and weights"
+      ],
+      "references": ["model-validation-guide.md", "algorithm-library/04-图论与网络分析算法说明.md"]
+    },
+    "微分方程/动力学/传播/扩散": {
+      "diagnostics": [
+        "Which conservation law or mechanism produces each term?",
+        "What are the state variables, units, initial/boundary conditions, and identifiable parameters?",
+        "Does the available data identify the mechanism, or only fit trajectories?",
+        "Which numerical discretization and stability constraints apply?"
+      ],
+      "candidate_routes": [
+        {"when": "lumped continuous-time mechanism", "methods": ["ODE/state-space model"]},
+        {"when": "spatial gradients are essential", "methods": ["PDE or spatial discretization"]},
+        {"when": "discrete events or agents drive behavior", "methods": ["event/agent simulation"]}
+      ],
+      "validation": [
+        "dimensional consistency, conservation, and legal-domain checks",
+        "solver tolerance, step-size, and mesh convergence",
+        "calibration/validation separation and parameter identifiability",
+        "boundary and limiting-case comparisons"
+      ],
+      "references": ["experiment_design_framework.md", "robustness-guide.md", "algorithm-library/06-综合类算法说明.md"]
+    },
+    "统计分析/假设检验/回归/相关": {
+      "diagnostics": [
+        "What is the population, sampling unit, estimand, and dependence structure?",
+        "Is the goal description, prediction, association, or causal effect?",
+        "Which assumptions are needed for the estimator and uncertainty calculation?",
+        "Were hypotheses and analyses selected before or after seeing the result?"
+      ],
+      "candidate_routes": [
+        {"when": "estimation or association", "methods": ["regression/generalized model with diagnostics and intervals"]},
+        {"when": "paired or repeated data", "methods": ["paired, mixed, clustered, or repeated-measures method"]},
+        {"when": "dimension reduction", "methods": ["PCA/factor method after scale and interpretability checks"]},
+        {"when": "causal claim", "methods": ["explicit identification strategy and sensitivity analysis"]}
+      ],
+      "validation": [
+        "effect size and uncertainty before isolated p-values",
+        "residual/model diagnostics tied to the actual claim",
+        "multiplicity handling when several claims are tested",
+        "no causal language from association alone"
+      ],
+      "references": ["experiment_design_framework.md", "computational-experiment-guide.md", "algorithm-library/05-统计分析与数据处理算法说明.md"]
+    },
+    "仿真/排队/离散事件/蒙特卡洛": {
+      "diagnostics": [
+        "What event, state, queue, resource, or random mechanism is represented?",
+        "Which random inputs are calibrated from data and which are assumptions?",
+        "Is warm-up needed, what is the replication unit, and which stopping rule controls precision?",
+        "Which conservation identities or analytical special cases are available?"
+      ],
+      "candidate_routes": [
+        {"when": "queues/resources/events", "methods": ["discrete-event simulation"]},
+        {"when": "uncertainty propagation", "methods": ["Monte Carlo or quasi-Monte Carlo"]},
+        {"when": "interacting autonomous entities", "methods": ["agent-based simulation"]}
+      ],
+      "validation": [
+        "fixed and recorded random streams",
+        "independent replications and precision/convergence evidence",
+        "conservation and deterministic limiting-case tests",
+        "separate input uncertainty, simulation noise, and structural uncertainty"
+      ],
+      "references": ["computational-experiment-guide.md", "robustness-guide.md", "model-validation-guide.md"]
+    }
+  },
+  "selection_rules": [
+    "No method wins from sample size or a keyword alone.",
+    "No universal R2, AUC, accuracy, p-value, gap, or improvement threshold certifies adequacy.",
+    "Exact, heuristic, simulation, prediction, and causal claims require different evidence.",
+    "Methods may be combined only when each resolves a distinct dependency in the question.",
+    "When a result is unsupported, improve the experiment or narrow the claim instead of adding decorative models."
+  ],
+  "forbidden_shortcuts": [
+    "small sample therefore GM(1,1)",
+    "large sample therefore deep learning",
+    "several algorithms agree therefore the answer is correct",
+    "high in-sample fit therefore good forecast",
+    "a solver wrapper says Optimal therefore global optimality is proven",
+    "more seeds pooled as independent observations therefore significance increases"
+  ]
+}
